@@ -1,17 +1,34 @@
 # robloxxxx_gameeee
 
-Прототип Roblox-режима с питомцами. Игрок подходит к станции и нажимает E — питомец выдаётся сразу, без ожидания. Питомец следует за игроком, а атрибуты `CurrentPet`, `PetCollection` и `PetsCollected` сохраняют результат.
+Прототип Roblox-игры с питомцами, интерфейсом, магазином, локациями и донат-шопом.
 
-## Что внутри
+## Возможности
+
+- Питомец выдаётся сразу по `E` на станции `PetStation`, без ожидания.
+- Питомец следует за игроком.
+- UI показывает монеты и текущего питомца, с кнопками `Shop`, `Locations` и `Donate`.
+- Магазин питомцев за игровые монеты.
+- Локации `Spawn`, `Pet Station`, `Shop` и `Donate` с телепортацией через UI.
+- Донат-шоп через стандартные покупки Roblox.
+
+## Файлы
 
 - `src/ReplicatedStorage/Pets.lua` — каталог питомцев, редкости и веса выпадения.
-- `src/ServerScriptService/PetServer.lua` — станция, выдача питомца и следование за игроком.
+- `src/ReplicatedStorage/GameConfig.lua` — монеты, локации, цены и ID донат-товаров.
+- `src/ServerScriptService/PetServer.lua` — серверная логика, локации, магазин и покупки.
+- `src/StarterGui/ClientUI.lua` — интерфейс игры.
 
 ## Запуск в Roblox Studio
 
-1. Создайте пустой проект Roblox.
-2. В `ReplicatedStorage` создайте ModuleScript `Pets` и вставьте код из `src/ReplicatedStorage/Pets.lua`.
-3. В `ServerScriptService` создайте Script `PetServer` и вставьте код из `src/ServerScriptService/PetServer.lua`.
-4. Запустите игру. Подойдите к серой платформе `PetStation` и нажмите E.
+1. Создай проект с шаблоном `Baseplate`.
+2. В `ReplicatedStorage` создай ModuleScript `Pets` и вставь код из `src/ReplicatedStorage/Pets.lua`.
+3. В `ReplicatedStorage` создай ModuleScript `GameConfig` и вставь код из `src/ReplicatedStorage/GameConfig.lua`.
+4. В `ServerScriptService` создай Script `PetServer` и вставь код из `src/ServerScriptService/PetServer.lua`.
+5. В `StarterGui` создай Script `ClientUI` и вставь код из `src/StarterGui/ClientUI.lua`.
+6. Запусти игру. Используй UI или подойди к нужной локации и нажми `E`.
 
-Питомец появится сразу. Каждое нажатие меняет текущего питомца, добавляет его в `PetCollection` и увеличивает `PetsCollected`.
+Игрок получает 1000 стартовых монет. Атрибуты `CurrentPet`, `PetCollection` и `PetsCollected` сохраняют результат.
+
+## Донат
+
+В `GameConfig.lua` замени `ProductId = 0` на ID своих developer products Roblox. Пока ID не указаны, донат-шоп покажет предупреждение. Платежи обрабатывает Roblox.
