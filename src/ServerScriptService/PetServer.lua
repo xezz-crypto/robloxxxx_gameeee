@@ -135,22 +135,36 @@ local function createPetModel(pet, player)
     local model = Instance.new("Model")
     model.Name = pet.Name
 
-    local body = Instance.new("Part")
-    body.Name = "Body"
-    body.Size = Vector3.new(2, 2, 2) * pet.Size
-    body.Color = pet.Color
-    body.CanCollide = false
-    body.Anchored = true
-    body.Parent = model
+    local scale = pet.Size or 1
+    local material = (pet.Rarity == "Celestial" or pet.Rarity == "Heavenly") and Enum.Material.Neon or Enum.Material.SmoothPlastic
 
-    local character = player.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
-    body.Position = root and root.Position + Vector3.new(3, 1, 0) or Vector3.new(0, 5, 0)
+    local function addPart(name, size, position, color)
+        local part = Instance.new("Part")
+        part.Name = name
+        part.Size = size
+        part.Position = position
+        part.Color = color
+        part.Material = material
+        part.CanCollide = false
+        part.Anchored = true
+        part.Parent = model
+        return part
+    end
 
-    createBillboardLabel(body, pet.Name .. "\n" .. pet.Rarity)
+    local body = addPart("Body", Vector3.new(2, 2, 1.5) * scale, Vector3.new(0, 0, 0), pet.Color)
+    addPart("Head", Vector3.new(1.2, 1.2, 1.2) * scale, Vector3.new(0, 1.6 * scale, 0), pet.Color)
+    addPart("EyeLeft", Vector3.new(0.2, 0.2, 0.2) * scale, Vector3.new(-0.3 * scale, 1.8 * scale, -0.65 * scale), Color3.fromRGB(20, 20, 20))
+    addPart("EyeRight", Vector3.new(0.2, 0.2, 0.2) * scale, Vector3.new(0.3 * scale, 1.8 * scale, -0.65 * scale), Color3.fromRGB(20, 20, 20))
 
     model.PrimaryPart = body
     model.Parent = workspace
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local target = root and root.Position + Vector3.new(3, 1, 0) or Vector3.new(0, 5, 0)
+    model:PivotTo(CFrame.new(target))
+
+    createBillboardLabel(body, pet.Name .. "\n" .. pet.Rarity)
     return model
 end
 
@@ -198,28 +212,62 @@ local function openUI(player, screen)
 end
 
 local function createLocation(location)
-    local part = Instance.new("Part")
-    part.Name = location.PartName
-    part.Size = Vector3.new(4, 1, 4)
-    part.Position = location.Position
-    part.Color = houseColors[location.PartName] or Color3.fromRGB(70, 70, 70)
-    part.Anchored = true
-    part.Parent = workspace
+    local baseColor = houseColors[location.PartName] or Color3.fromRGB(70, 70, 70)
 
     if location.PartName == "PetStation" then
-        part.Color = Color3.fromRGB(180, 120, 50)
+        baseColor = Color3.fromRGB(180, 120, 50)
     elseif location.PartName == "Shop" then
-        part.Color = Color3.fromRGB(50, 100, 180)
+        baseColor = Color3.fromRGB(50, 100, 180)
     elseif location.PartName == "Donate" then
-        part.Color = Color3.fromRGB(50, 150, 90)
+        baseColor = Color3.fromRGB(50, 150, 90)
     end
-
-    createBillboardLabel(part, location.Name)
-    locationParts[location.PartName] = part
 
     if location.PartName == "Spawn" then
+        local part = Instance.new("Part")
+        part.Name = "Spawn"
+        part.Size = Vector3.new(4, 1, 4)
+        part.Position = location.Position
+        part.Color = baseColor
+        part.Anchored = true
+        part.Parent = workspace
+        createBillboardLabel(part, location.Name)
+        locationParts["Spawn"] = part
         return
     end
+
+    local model = Instance.new("Model")
+    model.Name = location.PartName
+    model.Parent = workspace
+
+    local function addPart(name, size, offset, color)
+        local part = Instance.new("Part")
+        part.Name = name
+        part.Size = size
+        part.Position = location.Position + offset
+        part.Color = color
+        part.Anchored = true
+        part.Parent = model
+        return part
+    end
+
+    local base = addPart("Base", Vector3.new(8, 1, 8), Vector3.new(0, 0, 0), baseColor)
+    addPart("WallLeft", Vector3.new(0.5, 4, 8), Vector3.new(-3.75, 2.5, 0), baseColor)
+    addPart("WallRight", Vector3.new(0.5, 4, 8), Vector3.new(3.75, 2.5, 0), baseColor)
+    addPart("WallBack", Vector3.new(8, 4, 0.5), Vector3.new(0, 2.5, 3.75), baseColor)
+    addPart("Door", Vector3.new(2, 3, 0.5), Vector3.new(0, 2, -3.75), Color3.fromRGB(60, 40, 30))
+    local roof = addPart("Roof", Vector3.new(9, 1, 9), Vector3.new(0, 5, 0), Color3.fromRGB(50, 50, 60))
+
+    if houseColors[location.PartName] then
+        addPart("NpcBody", Vector3.new(2, 2, 1), Vector3.new(5, 1.75, 0), baseColor)
+        addPart("NpcHead", Vector3.new(1.5, 1.5, 1.5), Vector3.new(5, 3.25, 0), Color3.fromRGB(240, 200, 160))
+        addPart("NpcLegLeft", Vector3.new(0.7, 1.5, 0.7), Vector3.new(4.5, 0.25, 0), baseColor)
+        addPart("NpcLegRight", Vector3.new(0.7, 1.5, 0.7), Vector3.new(5.5, 0.25, 0), baseColor)
+        addPart("NpcArmLeft", Vector3.new(0.5, 1.5, 0.5), Vector3.new(3.75, 1.75, 0), baseColor)
+        addPart("NpcArmRight", Vector3.new(0.5, 1.5, 0.5), Vector3.new(6.25, 1.75, 0), baseColor)
+    end
+
+    createBillboardLabel(roof, location.Name)
+    locationParts[location.PartName] = base
 
     local actionText = "Steal pet"
     if location.PartName == "PetStation" then
@@ -236,7 +284,8 @@ local function createLocation(location)
     prompt.KeyboardKeyCode = Enum.KeyCode.E
     prompt.HoldDuration = 0
     prompt.MaxActivationDistance = 12
-    prompt.Parent = part
+    prompt.RequiresLineOfSight = false
+    prompt.Parent = base
 
     if location.PartName == "PetStation" then
         prompt.Triggered:Connect(function(player)
@@ -411,8 +460,8 @@ RunService.Heartbeat:Connect(function()
         local character = player.Character
         local root = character and character:FindFirstChild("HumanoidRootPart")
 
-        if root and data.Model and data.Model.PrimaryPart then
-            data.Model.PrimaryPart.Position = root.Position + Vector3.new(3, 1, 0)
+        if root and data.Model then
+            data.Model:PivotTo(CFrame.new(root.Position + Vector3.new(3, 1, 0)))
         end
     end
 end)
