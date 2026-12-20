@@ -8,7 +8,7 @@ Playable Roblox-версия игры с питомцами, интерфейс�
 
 ## Возможности
 
-- 250 питомцев с 7 редкостями и 10 баффами.
+- 500 питомцев с 7 редкостями и 10 баффами.
 - Питомец выдаётся сразу, без ожидания.
 - Кража питомцев у 6 NPC-домов: Grandma, God, Robber, Mummy, Cop, Alien.
 - Баффы влияют на размер питомца и multiplier монет.
@@ -20,7 +20,7 @@ Playable Roblox-версия игры с питомцами, интерфейс�
 
 ## Файлы
 
-- `src/ReplicatedStorage/Pets.lua` — генерация 250 питомцев, редкостей и баффов.
+- `src/ReplicatedStorage/Pets.lua` — генерация 500 питомцев, редкостей и баффов.
 - `src/ReplicatedStorage/GameConfig.lua` — монеты, локации, цены и ID донат-товаров.
 - `src/ServerScriptService/PetServer.lua` — серверная логика, кража, магазин, перерождения и покупки.
 - `src/StarterGui/ClientUI.lua` — интерфейс игры.

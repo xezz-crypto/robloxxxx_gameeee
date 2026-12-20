@@ -84,14 +84,18 @@ local Sources = { "Grandma", "God", "Robber", "Mummy", "Cop", "Alien" }
 
 local Pets = {}
 
-for i = 1, 250 do
+local PetCount = 500
+
+for i = 1, PetCount do
     local baseName = BaseNames[((i - 1) % #BaseNames) + 1]
-    local buff = Buffs[math.floor((i - 1) / #BaseNames) + 1]
+    local buff = Buffs[math.floor((i - 1) / #BaseNames) % #Buffs + 1]
     local rarity = RarityData[((i - 1) % #RarityData) + 1]
     local source = Sources[((i - 1) % #Sources) + 1]
+    local cycle = math.floor((i - 1) / (#BaseNames * #Buffs))
+    local suffix = cycle &gt; 0 and (" " .. (cycle + 1)) or ""
 
     table.insert(Pets, {
-        Name = baseName .. " " .. buff.Name,
+        Name = baseName .. " " .. buff.Name .. suffix,
         Rarity = rarity.Name,
         Color = buff.Color,
         Size = buff.Size,
