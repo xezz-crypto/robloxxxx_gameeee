@@ -65,16 +65,19 @@ end
 
 local hud = newFrame("HUD", screenGui)
 hud.Position = UDim2.fromOffset(10, 10)
-hud.Size = UDim2.fromOffset(250, 190)
+hud.Size = UDim2.fromOffset(250, 250)
 
-local hudText = newText(hud, "Coins: 0\nPet: None", UDim2.new(1, -20, 0.25, 0), UDim2.new(0, 10, 0, 5))
-newButton(hud, "Shop", UDim2.new(0.8, 0, 0.15, 0), UDim2.new(0.1, 0, 0.3, 0), function()
+local hudText = newText(hud, "Coins: 0\nPet: None", UDim2.new(1, -20, 0.28, 0), UDim2.new(0, 10, 0, 5))
+newButton(hud, "Shop", UDim2.new(0.8, 0, 0.13, 0), UDim2.new(0.1, 0, 0.32, 0), function()
     openPanel("Shop")
 end)
-newButton(hud, "Locations", UDim2.new(0.8, 0, 0.15, 0), UDim2.new(0.1, 0, 0.5, 0), function()
+newButton(hud, "Locations", UDim2.new(0.8, 0, 0.13, 0), UDim2.new(0.1, 0, 0.48, 0), function()
     openPanel("Locations")
 end)
-newButton(hud, "Donate", UDim2.new(0.8, 0, 0.15, 0), UDim2.new(0.1, 0, 0.7, 0), function()
+newButton(hud, "Rebirth", UDim2.new(0.8, 0, 0.13, 0), UDim2.new(0.1, 0, 0.64, 0), function()
+    UIAction:FireServer("Rebirth")
+end)
+newButton(hud, "Donate", UDim2.new(0.8, 0, 0.13, 0), UDim2.new(0.1, 0, 0.8, 0), function()
     openPanel("Donate")
 end)
 
@@ -82,10 +85,10 @@ local function createPanel(name, title)
     local frame = newFrame(name, screenGui)
     frame.AnchorPoint = Vector2.new(0.5, 0.5)
     frame.Position = UDim2.fromScale(0.5, 0.5)
-    frame.Size = UDim2.fromOffset(420, 420)
+    frame.Size = UDim2.fromOffset(420, 480)
     frame.Visible = false
 
-    newText(frame, title, UDim2.new(1, -80, 0.12, 0), UDim2.new(0, 10, 0, 5))
+    newText(frame, title, UDim2.new(1, -80, 0.1, 0), UDim2.new(0, 10, 0, 5))
     newButton(frame, "X", UDim2.fromOffset(40, 30), UDim2.new(1, -50, 0, 5), function()
         frame.Visible = false
     end)
@@ -98,30 +101,36 @@ local function addPanelButton(panel, text, index, callback)
     newButton(
         panel,
         text,
-        UDim2.new(0.8, 0, 0.1, 0),
-        UDim2.new(0.1, 0, 0.2 + (index - 1) * 0.15, 0),
+        UDim2.new(0.8, 0, 0.06, 0),
+        UDim2.new(0.1, 0, 0.18 + (index - 1) * 0.075, 0),
         callback
     )
 end
 
 local shopPanel = createPanel("Shop", "Pet Shop")
 for index, item in ipairs(GameConfig.Shop) do
-    addPanelButton(shopPanel, string.format("%s — %d coins", item.Pet, item.Price), index, function()
-        UIAction:FireServer("BuyPet", item.Pet)
+    local rarity = item.Rarity
+    local price = item.Price
+    addPanelButton(shopPanel, string.format("%s — %d coins", rarity, price), index, function()
+        UIAction:FireServer("BuyPet", rarity)
     end)
 end
 
 local locationsPanel = createPanel("Locations", "Locations")
 for index, location in ipairs(GameConfig.Locations) do
-    addPanelButton(locationsPanel, "Teleport to " .. location.Name, index, function()
-        UIAction:FireServer("Teleport", location.PartName)
+    local partName = location.PartName
+    local locationName = location.Name
+    addPanelButton(locationsPanel, "Teleport to " .. locationName, index, function()
+        UIAction:FireServer("Teleport", partName)
     end)
 end
 
 local donatePanel = createPanel("Donate", "Donation Shop")
 for index, product in ipairs(GameConfig.DonationProducts) do
-    addPanelButton(donatePanel, product.Name, index, function()
-        UIAction:FireServer("BuyDonation", product.Key)
+    local key = product.Key
+    local productName = product.Name
+    addPanelButton(donatePanel, productName, index, function()
+        UIAction:FireServer("BuyDonation", key)
     end)
 end
 
@@ -142,8 +151,16 @@ UIOpen.OnClientEvent:Connect(function(screen)
     openPanel(screen)
 end)
 
-UIUpdate.OnClientEvent:Connect(function(coins, currentPet)
-    hudText.Text = string.format("Coins: %d\nPet: %s", coins, currentPet or "None")
+UIUpdate.OnClientEvent:Connect(function(data)
+    hudText.Text = string.format(
+        "Coins: %d (x%.1f)\nPet: %s\nSouls: %d | Rebirths: %d\nPets: %d",
+        data.Coins or 0,
+        data.Multiplier or 1,
+        data.CurrentPet or "None",
+        data.Souls or 0,
+        data.Rebirths or 0,
+        data.CollectionCount or 0
+    )
 end)
 
 UINotify.OnClientEvent:Connect(function(text)

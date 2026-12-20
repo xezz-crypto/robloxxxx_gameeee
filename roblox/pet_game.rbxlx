@@ -29,32 +29,80 @@
     <Item class="ModuleScript">
       <Properties>
         <string name="Name">Pets</string>
-        <ProtectedString name="Source">local Pets = {
-    {
-        Name = "Mango",
-        Rarity = "Common",
-        Weight = 50,
-        Color = Color3.fromRGB(90, 210, 130),
-    },
-    {
-        Name = "Bonk",
-        Rarity = "Rare",
-        Weight = 30,
-        Color = Color3.fromRGB(80, 150, 255),
-    },
-    {
-        Name = "Zibby",
-        Rarity = "Epic",
-        Weight = 15,
-        Color = Color3.fromRGB(180, 90, 255),
-    },
-    {
-        Name = "Galaxy",
-        Rarity = "Legendary",
-        Weight = 5,
-        Color = Color3.fromRGB(255, 190, 60),
-    },
+        <ProtectedString name="Source">local BaseNames = {
+    "Mango",
+    "Bonk",
+    "Zibby",
+    "Galaxy",
+    "Noodle",
+    "Biscuit",
+    "Pixel",
+    "Mochi",
+    "Taco",
+    "Waffle",
+    "Pickle",
+    "Donut",
+    "Cactus",
+    "Pudding",
+    "Nugget",
+    "Sprout",
+    "Bubble",
+    "Comet",
+    "Dusty",
+    "Fizzy",
+    "Gizmo",
+    "Honey",
+    "Inky",
+    "Jelly",
+    "Kooki",
 }
+
+local Buffs = {
+    { Name = "Golden", Color = Color3.fromRGB(255, 210, 60), Size = 1, CoinMultiplier = 2 },
+    { Name = "Diamond", Color = Color3.fromRGB(120, 220, 255), Size = 1, CoinMultiplier = 3 },
+    { Name = "Big", Color = Color3.fromRGB(120, 200, 120), Size = 1.5, CoinMultiplier = 1 },
+    { Name = "Huge", Color = Color3.fromRGB(180, 90, 255), Size = 2, CoinMultiplier = 1 },
+    { Name = "Tiny", Color = Color3.fromRGB(255, 150, 180), Size = 0.7, CoinMultiplier = 1 },
+    { Name = "Fast", Color = Color3.fromRGB(255, 130, 70), Size = 1.1, CoinMultiplier = 1.5 },
+    { Name = "Lucky", Color = Color3.fromRGB(80, 255, 160), Size = 1, CoinMultiplier = 1.5 },
+    { Name = "Shadow", Color = Color3.fromRGB(70, 70, 90), Size = 1, CoinMultiplier = 1.25 },
+    { Name = "Fire", Color = Color3.fromRGB(255, 80, 40), Size = 1.2, CoinMultiplier = 1.25 },
+    { Name = "Ice", Color = Color3.fromRGB(140, 180, 255), Size = 1.1, CoinMultiplier = 1.25 },
+}
+
+local RarityData = {
+    { Name = "Common", Weight = 1000, Coins = 10, Color = Color3.fromRGB(180, 180, 180) },
+    { Name = "Uncommon", Weight = 500, Coins = 25, Color = Color3.fromRGB(90, 210, 130) },
+    { Name = "Epic", Weight = 200, Coins = 50, Color = Color3.fromRGB(80, 150, 255) },
+    { Name = "Mythic", Weight = 80, Coins = 100, Color = Color3.fromRGB(180, 90, 255) },
+    { Name = "Legendary", Weight = 30, Coins = 250, Color = Color3.fromRGB(255, 190, 60) },
+    { Name = "Heavenly", Weight = 10, Coins = 500, Color = Color3.fromRGB(255, 240, 150) },
+    { Name = "Celestial", Weight = 2, Coins = 1000, Color = Color3.fromRGB(255, 120, 220) },
+}
+
+local Sources = { "Grandma", "God", "Robber", "Mummy", "Cop", "Alien" }
+
+local Pets = {}
+
+for i = 1, 250 do
+    local baseName = BaseNames[((i - 1) % #BaseNames) + 1]
+    local buff = Buffs[math.floor((i - 1) / #BaseNames) + 1]
+    local rarity = RarityData[((i - 1) % #RarityData) + 1]
+    local source = Sources[((i - 1) % #Sources) + 1]
+
+    table.insert(Pets, {
+        Name = baseName .. " " .. buff.Name,
+        Rarity = rarity.Name,
+        Color = buff.Color,
+        Size = buff.Size,
+        CoinMultiplier = buff.CoinMultiplier,
+        Weight = rarity.Weight,
+        Source = source,
+    })
+end
+
+Pets.RarityData = RarityData
+Pets.Sources = Sources
 
 return Pets
 </ProtectedString>
@@ -65,6 +113,7 @@ return Pets
         <string name="Name">GameConfig</string>
         <ProtectedString name="Source">return {
     StartingCoins = 1000,
+    RebirthRequirement = 10,
     Locations = {
         {
             Name = "Spawn",
@@ -86,12 +135,45 @@ return Pets
             PartName = "Donate",
             Position = Vector3.new(-30, 3, 0),
         },
+        {
+            Name = "Grandma House",
+            PartName = "Grandma",
+            Position = Vector3.new(0, 3, 30),
+        },
+        {
+            Name = "God House",
+            PartName = "God",
+            Position = Vector3.new(30, 3, 30),
+        },
+        {
+            Name = "Robber House",
+            PartName = "Robber",
+            Position = Vector3.new(-30, 3, 30),
+        },
+        {
+            Name = "Mummy House",
+            PartName = "Mummy",
+            Position = Vector3.new(0, 3, -30),
+        },
+        {
+            Name = "Cop House",
+            PartName = "Cop",
+            Position = Vector3.new(30, 3, -30),
+        },
+        {
+            Name = "Alien House",
+            PartName = "Alien",
+            Position = Vector3.new(-30, 3, -30),
+        },
     },
     Shop = {
-        { Pet = "Mango", Price = 100 },
-        { Pet = "Bonk", Price = 250 },
-        { Pet = "Zibby", Price = 500 },
-        { Pet = "Galaxy", Price = 1000 },
+        { Rarity = "Common", Price = 100 },
+        { Rarity = "Uncommon", Price = 250 },
+        { Rarity = "Epic", Price = 500 },
+        { Rarity = "Mythic", Price = 1000 },
+        { Rarity = "Legendary", Price = 2500 },
+        { Rarity = "Heavenly", Price = 5000 },
+        { Rarity = "Celestial", Price = 10000 },
     },
     DonationProducts = {
         {
@@ -101,10 +183,10 @@ return Pets
             Coins = 500,
         },
         {
-            Key = "galaxy",
-            Name = "Galaxy pet",
+            Key = "celestial",
+            Name = "Celestial pet",
             ProductId = 0,
-            Pet = "Galaxy",
+            Rarity = "Celestial",
         },
     },
 }
@@ -131,6 +213,15 @@ local currentPets = {}
 local petCollection = {}
 local locationParts = {}
 
+local houseColors = {
+    Grandma = Color3.fromRGB(180, 120, 180),
+    God = Color3.fromRGB(240, 220, 120),
+    Robber = Color3.fromRGB(120, 120, 120),
+    Mummy = Color3.fromRGB(200, 190, 150),
+    Cop = Color3.fromRGB(60, 90, 180),
+    Alien = Color3.fromRGB(90, 220, 140),
+}
+
 local function createRemote(name, className)
     local existing = ReplicatedStorage:FindFirstChild(name)
     if existing then
@@ -156,6 +247,15 @@ local function ensurePlayerData(player)
     if player:GetAttribute("Coins") == nil then
         player:SetAttribute("Coins", GameConfig.StartingCoins)
     end
+    if player:GetAttribute("Souls") == nil then
+        player:SetAttribute("Souls", 0)
+    end
+    if player:GetAttribute("Rebirths") == nil then
+        player:SetAttribute("Rebirths", 0)
+    end
+    if player:GetAttribute("PetCoinMultiplier") == nil then
+        player:SetAttribute("PetCoinMultiplier", 1)
+    end
     if player:GetAttribute("PetCollection") == nil then
         player:SetAttribute("PetCollection", "")
     end
@@ -164,40 +264,57 @@ local function ensurePlayerData(player)
     end
 end
 
-local function sendUpdate(player)
-    UIUpdate:FireClient(
-        player,
-        player:GetAttribute("Coins") or GameConfig.StartingCoins,
-        player:GetAttribute("CurrentPet") or "None"
-    )
+local function getCoinMultiplier(player)
+    local petMultiplier = player:GetAttribute("PetCoinMultiplier") or 1
+    local rebirths = player:GetAttribute("Rebirths") or 0
+    return petMultiplier * (1 + rebirths * 0.1)
 end
 
-local function findPet(name)
-    for _, pet in ipairs(Pets) do
-        if pet.Name == name then
-            return pet
+local function sendUpdate(player)
+    UIUpdate:FireClient(player, {
+        Coins = player:GetAttribute("Coins") or GameConfig.StartingCoins,
+        Souls = player:GetAttribute("Souls") or 0,
+        CurrentPet = player:GetAttribute("CurrentPet") or "None",
+        Rebirths = player:GetAttribute("Rebirths") or 0,
+        Multiplier = getCoinMultiplier(player),
+        CollectionCount = #(petCollection[player] or {}),
+    })
+end
+
+local function findRarity(name)
+    for _, rarity in ipairs(Pets.RarityData) do
+        if rarity.Name == name then
+            return rarity
         end
     end
     return nil
 end
 
-local function pickPet()
+local function pickPet(source, rarity)
     local totalWeight = 0
 
     for _, pet in ipairs(Pets) do
-        totalWeight += pet.Weight
+        if (not source or pet.Source == source) and (not rarity or pet.Rarity == rarity) then
+            totalWeight += pet.Weight
+        end
+    end
+
+    if totalWeight == 0 then
+        return nil
     end
 
     local roll = math.random(totalWeight)
 
     for _, pet in ipairs(Pets) do
-        roll -= pet.Weight
-        if roll &lt;= 0 then
-            return pet
+        if (not source or pet.Source == source) and (not rarity or pet.Rarity == rarity) then
+            roll -= pet.Weight
+            if roll &lt;= 0 then
+                return pet
+            end
         end
     end
 
-    return Pets[#Pets]
+    return nil
 end
 
 local function createBillboardLabel(parent, text)
@@ -223,7 +340,7 @@ local function createPetModel(pet, player)
 
     local body = Instance.new("Part")
     body.Name = "Body"
-    body.Size = Vector3.new(2, 2, 2)
+    body.Size = Vector3.new(2, 2, 2) * pet.Size
     body.Color = pet.Color
     body.CanCollide = false
     body.Anchored = true
@@ -240,7 +357,7 @@ local function createPetModel(pet, player)
     return model
 end
 
-local function grantPet(player, pet)
+local function grantPet(player, pet, awardCoins)
     local previous = currentPets[player]
 
     if previous and previous.Model then
@@ -260,13 +377,23 @@ local function grantPet(player, pet)
     player:SetAttribute("CurrentPet", pet.Name)
     player:SetAttribute("PetCollection", table.concat(collection, ", "))
     player:SetAttribute("PetsCollected", (player:GetAttribute("PetsCollected") or 0) + 1)
+    player:SetAttribute("PetCoinMultiplier", pet.CoinMultiplier or 1)
+
+    if awardCoins then
+        local rarity = findRarity(pet.Rarity)
+        local reward = math.floor((rarity and rarity.Coins or 10) * getCoinMultiplier(player))
+        player:SetAttribute("Coins", (player:GetAttribute("Coins") or 0) + reward)
+    end
 
     sendUpdate(player)
     notify(player, "You got " .. pet.Name .. " (" .. pet.Rarity .. ")")
 end
 
-local function giveRandomPet(player)
-    grantPet(player, pickPet())
+local function giveRandomPet(player, source)
+    local pet = pickPet(source)
+    if pet then
+        grantPet(player, pet, true)
+    end
 end
 
 local function openUI(player, screen)
@@ -278,7 +405,7 @@ local function createLocation(location)
     part.Name = location.PartName
     part.Size = Vector3.new(4, 1, 4)
     part.Position = location.Position
-    part.Color = Color3.fromRGB(70, 70, 70)
+    part.Color = houseColors[location.PartName] or Color3.fromRGB(70, 70, 70)
     part.Anchored = true
     part.Parent = workspace
 
@@ -293,36 +420,42 @@ local function createLocation(location)
     createBillboardLabel(part, location.Name)
     locationParts[location.PartName] = part
 
+    if location.PartName == "Spawn" then
+        return
+    end
+
+    local actionText = "Steal pet"
     if location.PartName == "PetStation" then
-        local prompt = Instance.new("ProximityPrompt")
-        prompt.ObjectText = location.Name
-        prompt.ActionText = "Получить питомца"
-        prompt.KeyboardKeyCode = Enum.KeyCode.E
-        prompt.HoldDuration = 0
-        prompt.MaxActivationDistance = 12
-        prompt.Parent = part
-        prompt.Triggered:Connect(giveRandomPet)
+        actionText = "Get pet"
     elseif location.PartName == "Shop" then
-        local prompt = Instance.new("ProximityPrompt")
-        prompt.ObjectText = location.Name
-        prompt.ActionText = "Открыть магазин"
-        prompt.KeyboardKeyCode = Enum.KeyCode.E
-        prompt.HoldDuration = 0
-        prompt.MaxActivationDistance = 12
-        prompt.Parent = part
+        actionText = "Open shop"
+    elseif location.PartName == "Donate" then
+        actionText = "Open donation shop"
+    end
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ObjectText = location.Name
+    prompt.ActionText = actionText
+    prompt.KeyboardKeyCode = Enum.KeyCode.E
+    prompt.HoldDuration = 0
+    prompt.MaxActivationDistance = 12
+    prompt.Parent = part
+
+    if location.PartName == "PetStation" then
+        prompt.Triggered:Connect(function(player)
+            giveRandomPet(player)
+        end)
+    elseif location.PartName == "Shop" then
         prompt.Triggered:Connect(function(player)
             openUI(player, "Shop")
         end)
     elseif location.PartName == "Donate" then
-        local prompt = Instance.new("ProximityPrompt")
-        prompt.ObjectText = location.Name
-        prompt.ActionText = "Открыть донат-шоп"
-        prompt.KeyboardKeyCode = Enum.KeyCode.E
-        prompt.HoldDuration = 0
-        prompt.MaxActivationDistance = 12
-        prompt.Parent = part
         prompt.Triggered:Connect(function(player)
             openUI(player, "Donate")
+        end)
+    else
+        prompt.Triggered:Connect(function(player)
+            giveRandomPet(player, location.PartName)
         end)
     end
 end
@@ -346,16 +479,16 @@ local function teleport(player, partName)
     notify(player, "Teleported to " .. partName)
 end
 
-local function buyPet(player, petName)
+local function buyPet(player, rarity)
     local shopItem
     for _, item in ipairs(GameConfig.Shop) do
-        if item.Pet == petName then
+        if item.Rarity == rarity then
             shopItem = item
             break
         end
     end
 
-    local pet = findPet(petName)
+    local pet = pickPet(nil, rarity)
     if not shopItem or not pet then
         return
     end
@@ -367,7 +500,7 @@ local function buyPet(player, petName)
     end
 
     player:SetAttribute("Coins", coins - shopItem.Price)
-    grantPet(player, pet)
+    grantPet(player, pet, false)
 end
 
 local function buyDonation(player, key)
@@ -384,6 +517,36 @@ local function buyDonation(player, key)
     end
 end
 
+local function rebirth(player)
+    local collection = petCollection[player] or {}
+
+    if #collection &lt; GameConfig.RebirthRequirement then
+        notify(player, "Need at least " .. GameConfig.RebirthRequirement .. " pets")
+        return
+    end
+
+    local soulsGain = math.max(1, math.floor(#collection / GameConfig.RebirthRequirement))
+    local previous = currentPets[player]
+
+    if previous and previous.Model then
+        previous.Model:Destroy()
+    end
+
+    currentPets[player] = nil
+    petCollection[player] = {}
+
+    player:SetAttribute("CurrentPet", "None")
+    player:SetAttribute("PetCollection", "")
+    player:SetAttribute("PetsCollected", 0)
+    player:SetAttribute("PetCoinMultiplier", 1)
+    player:SetAttribute("Coins", GameConfig.StartingCoins)
+    player:SetAttribute("Souls", (player:GetAttribute("Souls") or 0) + soulsGain)
+    player:SetAttribute("Rebirths", (player:GetAttribute("Rebirths") or 0) + 1)
+
+    sendUpdate(player)
+    notify(player, "Rebirth! +" .. soulsGain .. " souls")
+end
+
 local function handleAction(player, action, data)
     ensurePlayerData(player)
 
@@ -395,6 +558,8 @@ local function handleAction(player, action, data)
         teleport(player, data)
     elseif action == "BuyDonation" then
         buyDonation(player, data)
+    elseif action == "Rebirth" then
+        rebirth(player)
     end
 end
 
@@ -415,10 +580,10 @@ MarketplaceService.ProcessReceipt = function(receiptInfo)
                 player:SetAttribute("Coins", coins)
                 sendUpdate(player)
                 notify(player, "Donation received: +" .. product.Coins .. " coins")
-            elseif product.Pet then
-                local pet = findPet(product.Pet)
+            elseif product.Rarity then
+                local pet = pickPet(nil, product.Rarity)
                 if pet then
-                    grantPet(player, pet)
+                    grantPet(player, pet, false)
                 end
             end
 
@@ -455,6 +620,7 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
+print("Pet Heist server started")
 createLocations()
 </ProtectedString>
       </Properties>
@@ -534,16 +700,19 @@ end
 
 local hud = newFrame("HUD", screenGui)
 hud.Position = UDim2.fromOffset(10, 10)
-hud.Size = UDim2.fromOffset(250, 190)
+hud.Size = UDim2.fromOffset(250, 250)
 
-local hudText = newText(hud, "Coins: 0\nPet: None", UDim2.new(1, -20, 0.25, 0), UDim2.new(0, 10, 0, 5))
-newButton(hud, "Shop", UDim2.new(0.8, 0, 0.15, 0), UDim2.new(0.1, 0, 0.3, 0), function()
+local hudText = newText(hud, "Coins: 0\nPet: None", UDim2.new(1, -20, 0.28, 0), UDim2.new(0, 10, 0, 5))
+newButton(hud, "Shop", UDim2.new(0.8, 0, 0.13, 0), UDim2.new(0.1, 0, 0.32, 0), function()
     openPanel("Shop")
 end)
-newButton(hud, "Locations", UDim2.new(0.8, 0, 0.15, 0), UDim2.new(0.1, 0, 0.5, 0), function()
+newButton(hud, "Locations", UDim2.new(0.8, 0, 0.13, 0), UDim2.new(0.1, 0, 0.48, 0), function()
     openPanel("Locations")
 end)
-newButton(hud, "Donate", UDim2.new(0.8, 0, 0.15, 0), UDim2.new(0.1, 0, 0.7, 0), function()
+newButton(hud, "Rebirth", UDim2.new(0.8, 0, 0.13, 0), UDim2.new(0.1, 0, 0.64, 0), function()
+    UIAction:FireServer("Rebirth")
+end)
+newButton(hud, "Donate", UDim2.new(0.8, 0, 0.13, 0), UDim2.new(0.1, 0, 0.8, 0), function()
     openPanel("Donate")
 end)
 
@@ -551,10 +720,10 @@ local function createPanel(name, title)
     local frame = newFrame(name, screenGui)
     frame.AnchorPoint = Vector2.new(0.5, 0.5)
     frame.Position = UDim2.fromScale(0.5, 0.5)
-    frame.Size = UDim2.fromOffset(420, 420)
+    frame.Size = UDim2.fromOffset(420, 480)
     frame.Visible = false
 
-    newText(frame, title, UDim2.new(1, -80, 0.12, 0), UDim2.new(0, 10, 0, 5))
+    newText(frame, title, UDim2.new(1, -80, 0.1, 0), UDim2.new(0, 10, 0, 5))
     newButton(frame, "X", UDim2.fromOffset(40, 30), UDim2.new(1, -50, 0, 5), function()
         frame.Visible = false
     end)
@@ -567,30 +736,36 @@ local function addPanelButton(panel, text, index, callback)
     newButton(
         panel,
         text,
-        UDim2.new(0.8, 0, 0.1, 0),
-        UDim2.new(0.1, 0, 0.2 + (index - 1) * 0.15, 0),
+        UDim2.new(0.8, 0, 0.06, 0),
+        UDim2.new(0.1, 0, 0.18 + (index - 1) * 0.075, 0),
         callback
     )
 end
 
 local shopPanel = createPanel("Shop", "Pet Shop")
 for index, item in ipairs(GameConfig.Shop) do
-    addPanelButton(shopPanel, string.format("%s — %d coins", item.Pet, item.Price), index, function()
-        UIAction:FireServer("BuyPet", item.Pet)
+    local rarity = item.Rarity
+    local price = item.Price
+    addPanelButton(shopPanel, string.format("%s — %d coins", rarity, price), index, function()
+        UIAction:FireServer("BuyPet", rarity)
     end)
 end
 
 local locationsPanel = createPanel("Locations", "Locations")
 for index, location in ipairs(GameConfig.Locations) do
-    addPanelButton(locationsPanel, "Teleport to " .. location.Name, index, function()
-        UIAction:FireServer("Teleport", location.PartName)
+    local partName = location.PartName
+    local locationName = location.Name
+    addPanelButton(locationsPanel, "Teleport to " .. locationName, index, function()
+        UIAction:FireServer("Teleport", partName)
     end)
 end
 
 local donatePanel = createPanel("Donate", "Donation Shop")
 for index, product in ipairs(GameConfig.DonationProducts) do
-    addPanelButton(donatePanel, product.Name, index, function()
-        UIAction:FireServer("BuyDonation", product.Key)
+    local key = product.Key
+    local productName = product.Name
+    addPanelButton(donatePanel, productName, index, function()
+        UIAction:FireServer("BuyDonation", key)
     end)
 end
 
@@ -611,8 +786,16 @@ UIOpen.OnClientEvent:Connect(function(screen)
     openPanel(screen)
 end)
 
-UIUpdate.OnClientEvent:Connect(function(coins, currentPet)
-    hudText.Text = string.format("Coins: %d\nPet: %s", coins, currentPet or "None")
+UIUpdate.OnClientEvent:Connect(function(data)
+    hudText.Text = string.format(
+        "Coins: %d (x%.1f)\nPet: %s\nSouls: %d | Rebirths: %d\nPets: %d",
+        data.Coins or 0,
+        data.Multiplier or 1,
+        data.CurrentPet or "None",
+        data.Souls or 0,
+        data.Rebirths or 0,
+        data.CollectionCount or 0
+    )
 end)
 
 UINotify.OnClientEvent:Connect(function(text)

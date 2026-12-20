@@ -1,6 +1,6 @@
 # robloxxxx_gameeee
 
-Прототип Roblox-игры с питомцами, интерфейсом, магазином, локациями и донат-шопом.
+Playable Roblox-версия игры с питомцами, интерфейсом, магазином, локациями, NPC-кражей и перерождениями.
 
 ## Готовый проект
 
@@ -8,30 +8,32 @@
 
 ## Возможности
 
-- Питомец выдаётся сразу по `E` на станции `PetStation`, без ожидания.
-- Питомец следует за игроком.
-- UI показывает монеты и текущего питомца, с кнопками `Shop`, `Locations` и `Donate`.
-- Магазин питомцев за игровые монеты.
-- Локации `Spawn`, `Pet Station`, `Shop` и `Donate` с телепортацией через UI.
+- 250 питомцев с 7 редкостями и 10 баффами.
+- Питомец выдаётся сразу, без ожидания.
+- Кража питомцев у 6 NPC-домов: Grandma, God, Robber, Mummy, Cop, Alien.
+- Баффы влияют на размер питомца и multiplier монет.
+- Перерождения: отдай 10+ питомцев, получи souls и постоянный bonus к монетам.
+- UI с монетами, souls, текущим питомцем и кнопками Shop, Locations, Rebirth, Donate.
+- Магазин питомцев за монеты по редкости.
 - Донат-шоп через стандартные покупки Roblox.
+- Визуал состоит из цветных примитивов, без внешних текстур.
 
 ## Файлы
 
-- `src/ReplicatedStorage/Pets.lua` — каталог питомцев, редкости и веса выпадения.
+- `src/ReplicatedStorage/Pets.lua` — генерация 250 питомцев, редкостей и баффов.
 - `src/ReplicatedStorage/GameConfig.lua` — монеты, локации, цены и ID донат-товаров.
-- `src/ServerScriptService/PetServer.lua` — серверная логика, локации, магазин и покупки.
+- `src/ServerScriptService/PetServer.lua` — серверная логика, кража, магазин, перерождения и покупки.
 - `src/StarterGui/ClientUI.lua` — интерфейс игры.
+- `roblox/pet_game.rbxlx` — готовый проект для Studio.
 
 ## Запуск в Roblox Studio
 
-1. Создай проект с шаблоном `Baseplate`.
-2. В `ReplicatedStorage` создай ModuleScript `Pets` и вставь код из `src/ReplicatedStorage/Pets.lua`.
-3. В `ReplicatedStorage` создай ModuleScript `GameConfig` и вставь код из `src/ReplicatedStorage/GameConfig.lua`.
-4. В `ServerScriptService` создай Script `PetServer` и вставь код из `src/ServerScriptService/PetServer.lua`.
-5. В `StarterGui` создай Script `ClientUI` и вставь код из `src/StarterGui/ClientUI.lua`.
-6. Запусти игру. Используй UI или подойди к нужной локации и нажми `E`.
+1. Скачай `roblox/pet_game.rbxlx`.
+2. Открой его через `File → Open from File`.
+3. Нажми `Play`.
+4. Используй UI или подойди к нужной локации и нажми `E`.
 
-Игрок получает 1000 стартовых монет. Атрибуты `CurrentPet`, `PetCollection` и `PetsCollected` сохраняют результат.
+Игрок получает 1000 стартовых монет. Атрибуты `CurrentPet`, `PetCollection`, `PetsCollected`, `Souls` и `Rebirths` сохраняют результат в текущей сессии.
 
 ## Донат
 
